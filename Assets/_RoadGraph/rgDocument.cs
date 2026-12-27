@@ -8,6 +8,7 @@ public partial class rgDocument : MonoBehaviour
     public GameObject NodePrefabGO;
     public GameObject SegmentPrefabGO;
     public GameObject RoadSurfacePrefab;
+    public GameObject RoadMarkingDashPrefab;
 
     public partial class Baker : Baker<rgDocument>
     {
@@ -24,6 +25,7 @@ public partial class rgDocument : MonoBehaviour
                 NodePrefab = GetEntity(authoring.NodePrefabGO, TransformUsageFlags.None),
                 SegmentPrefab = GetEntity(authoring.SegmentPrefabGO, TransformUsageFlags.Dynamic),
                 RoadSurfacePrefab = GetEntity(authoring.RoadSurfacePrefab, TransformUsageFlags.Dynamic),
+                RoadMarkingDashPrefab = GetEntity(authoring.RoadMarkingDashPrefab, TransformUsageFlags.Dynamic),
                 //RoadManager = RoadManager
             });
 
@@ -43,6 +45,7 @@ public struct rgDocumentC : IComponentData
     public Entity RoadManager;
 
     public Entity RoadSurfacePrefab;
+    public Entity RoadMarkingDashPrefab;
 
     public static rgDocumentC GetSingletonValue(EntityManager entityManager)
     {

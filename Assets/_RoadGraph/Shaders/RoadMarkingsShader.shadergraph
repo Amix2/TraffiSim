@@ -277,7 +277,12 @@
         "preventRotation": false
     },
     "m_Path": "Shader Graphs",
+    "m_DeprecateSubgraph": false,
+    "m_DeprecateSubgraphMessage": "",
     "m_GraphPrecision": 1,
+    "m_CustomPragmas": [],
+    "m_CustomDefines": [],
+    "m_CustomIncludes": [],
     "m_PreviewMode": 2,
     "m_OutputNode": {
         "m_Id": ""
@@ -302,10 +307,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -464.79998779296877,
+            "x": -464.79998779296875,
             "y": 171.1999969482422,
-            "width": 132.79998779296876,
-            "height": 33.600006103515628
+            "width": 132.79998779296875,
+            "height": 33.600006103515625
         }
     },
     "m_Slots": [
@@ -556,7 +561,7 @@
             "serializedVersion": "2",
             "x": -760.800048828125,
             "y": 155.2000274658203,
-            "width": 208.00006103515626,
+            "width": 208.00006103515625,
             "height": 301.5999755859375
         }
     },
@@ -671,8 +676,8 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -316.79998779296877,
-            "y": 160.00001525878907,
+            "x": -316.79998779296875,
+            "y": 160.00001525878906,
             "width": 208.0,
             "height": 430.4000244140625
         }
@@ -1124,7 +1129,7 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -477.59991455078127,
+            "x": -477.59991455078125,
             "y": 284.8000183105469,
             "width": 145.59994506835938,
             "height": 133.59994506835938
@@ -1212,10 +1217,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -1260.8001708984375,
-            "y": 204.80001831054688,
-            "width": 208.0001220703125,
-            "height": 310.4000549316406
+            "x": -1253.6002197265625,
+            "y": 204.80003356933594,
+            "width": 208.0,
+            "height": 310.4000244140625
         }
     },
     "m_Slots": [
@@ -1705,7 +1710,7 @@
             "x": -1045.60009765625,
             "y": 204.80001831054688,
             "width": 119.2000732421875,
-            "height": 148.79998779296876
+            "height": 148.79998779296875
         }
     },
     "m_Slots": [

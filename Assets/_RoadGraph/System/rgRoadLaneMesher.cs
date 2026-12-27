@@ -117,6 +117,7 @@ public partial class rgRoadLaneMesher : SystemBase
                 for (int i = 0; i < mesherAspect.ChildLanes.Length; i++)
                 {
                     Entity RoadSurface = EntityManager.Instantiate(Document.RoadSurfacePrefab);
+                    //Entity RoadSurface = EntityManager.Instantiate(Document.RoadMarkingDashPrefab);
                     EntityManager.AddComponent<RuntimeUpdateableMesh>(RoadSurface);
                     SystemAPI.GetBuffer<LinkedEntityGroup>(entity).Add(RoadSurface);
 
@@ -152,8 +153,6 @@ public partial class rgRoadLaneMesher : SystemBase
                         height = 1.1f,
                         leftEdge = leftEdge,
                         rightEdge = rightEdge,
-                        center = biarc,
-                        roadWidth = roadSegment.LaneWidth,
                         precision = margin,
                     };
 
@@ -183,55 +182,63 @@ public partial class rgRoadLaneMesher : SystemBase
 
     private struct BuildMeshData
     {
-        public Biarc center;
-
         public Biarc leftEdge;
         public Biarc rightEdge;
         public float height;
-        public float roadWidth;
         public float precision;
     }
 
     private Mesh BuildLaneMesh(in BuildMeshData data)
     {
-        var mesh = new Mesh();
-
-        var verts = new NativeList<float3>(Allocator.Temp);
-        var indices = new NativeList<int>(Allocator.Temp);
         var sampleFractions = new NativeList<float>(Allocator.Temp);
-        data.center.SampleFractions(sampleFractions, data.precision, data.roadWidth / 2);
+        Biarc center = BiarcCreator.Average(data.leftEdge, data.rightEdge);
+
+        center.SampleFractions(sampleFractions, data.precision, BiarcDistance.DistanceValue(data.leftEdge, data.rightEdge) / 2);
+        float totalLength = math.round(center.Length);
+
+        EditableMesh editableMesh = new(VertexChannels.Normals | VertexChannels.UV0, Allocator.TempJob);
 
         for (int i = 0; i < sampleFractions.Length - 1; i++)
         {
             float fract = sampleFractions[i];
             float next = sampleFractions[i + 1];
-            float2 leftP = data.leftEdge.EvaluateFractMatched(fract, data.center).Pos;
-            float2 rightP = data.rightEdge.EvaluateFractMatched(fract, data.center).Pos;
-            float2 leftN = data.leftEdge.EvaluateFractMatched(next, data.center).Pos;
-            float2 rightN = data.rightEdge.EvaluateFractMatched(next, data.center).Pos;
+            float2 leftPrevPos = data.leftEdge.EvaluateFractMatched(fract, center).Pos;
+            float2 rightPrevPos = data.rightEdge.EvaluateFractMatched(fract, center).Pos;
+            float2 leftNextPos = data.leftEdge.EvaluateFractMatched(next, center).Pos;
+            float2 rightNextPos = data.rightEdge.EvaluateFractMatched(next, center).Pos;
 
-            verts.Add(new float3(leftP.x, data.height, leftP.y));
-            verts.Add(new float3(leftN.x, data.height, leftN.y));
-            verts.Add(new float3(rightN.x, data.height, rightN.y));
-            verts.Add(new float3(rightP.x, data.height, rightP.y));
-            for (int q = 0; q < 4; q++)
-                indices.Add(indices.Length);
+            float2 leftPrevUV = new float2(totalLength * fract, 0);
+            float2 rightPrevUV = new float2(totalLength * fract, 1);
+            float2 leftNextUV = new float2(totalLength * next, 0);
+            float2 rightNextUV = new float2(totalLength * next, 1);
+
+            float2 centerPos = (leftPrevPos + rightPrevPos + leftNextPos + rightNextPos) / 4;
+            float2 centerUV = (leftPrevUV + rightPrevUV + leftNextUV + rightNextUV) / 4;
+
+            int leftPrev = editableMesh.AddVertex(new float3(leftPrevPos.x, data.height, leftPrevPos.y), leftPrevUV);
+            int rightPrev = editableMesh.AddVertex(new float3(rightPrevPos.x, data.height, rightPrevPos.y), rightPrevUV);
+            int leftNext = editableMesh.AddVertex(new float3(leftNextPos.x, data.height, leftNextPos.y), leftNextUV);
+            int rightNext = editableMesh.AddVertex(new float3(rightNextPos.x, data.height, rightNextPos.y), rightNextUV);
+            int centerVert = editableMesh.AddVertex(new float3(centerPos.x, data.height, centerPos.y), centerUV);
+
+            editableMesh.AddTriangle(leftPrev, leftNext, centerVert);
+            editableMesh.AddTriangle(leftNext, rightNext, centerVert);
+            editableMesh.AddTriangle(rightNext, rightPrev, centerVert);
+            editableMesh.AddTriangle(rightPrev, leftPrev, centerVert);
+
         }
-        //var UVs = new NativeList<float2>(Allocator.Temp);
+
         //UVs.Add(new float2(0, 0));
         //UVs.Add(new float2(0, 1));
         //UVs.Add(new float2(1, 1));
         //UVs.Add(new float2(1, 0));
-
-        mesh.SetVertices(verts.AsArray());
-        //mesh.SetUVs(0, UVs.AsArray());
-        mesh.SetIndices(indices.AsArray(), MeshTopology.Quads, 0);
+        editableMesh.OptimizeBurst();
+        editableMesh.RecalculateNormals();
+        var mesh = editableMesh.ToMesh();
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
-        verts.Dispose();
-        indices.Dispose();
         sampleFractions.Dispose();
-        //UVs.Dispose();
+        editableMesh.Dispose();
 
         return mesh;
     }
