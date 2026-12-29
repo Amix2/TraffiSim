@@ -53,7 +53,7 @@ public struct RoadPortAspect : IAspect
     public bool AddOutputLane(RoadLaneEnt roadLane)
     {
         // find duplicates
-        for (int i = 0; i < Inputs.Length; i++)
+        for (int i = 0; i < Outputs.Length; i++)
             if (Outputs[i].RoadLaneEnt == roadLane)
                 return false;
         Outputs.Add(new RoadPortOutput { RoadLaneEnt = roadLane });

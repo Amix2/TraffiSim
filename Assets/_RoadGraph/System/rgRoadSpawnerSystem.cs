@@ -92,9 +92,9 @@ public partial class rgRoadSpawnerSystem : SystemBase
                 foreach (RoadLane roadLane in roadBlueprint.RoadLanes)
                 {
                     if (roadLane.StartPort == roadPort.Id)
-                        roadPortAspect.AddOutputLane(IdToEntity[roadLane.StartPort]);
+                        roadPortAspect.AddOutputLane(IdToEntity[roadLane.Id]);
                     if (roadLane.EndPort == roadPort.Id)
-                        roadPortAspect.AddInputLane(IdToEntity[roadLane.EndPort]);
+                        roadPortAspect.AddInputLane(IdToEntity[roadLane.Id]);
                 }
                 roadPortAspect.Position = roadPort.PositionFl3;
             }
