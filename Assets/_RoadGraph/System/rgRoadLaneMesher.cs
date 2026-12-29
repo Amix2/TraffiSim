@@ -124,16 +124,9 @@ public partial class rgRoadLaneMesher : SystemBase
                     mesherAspect = new RoadSegmentMesherAspect(this, entity);
 
                     RoadLaneAspect roadSegment = new RoadLaneAspect(this, mesherAspect.ChildLanes[i].LaneEnt);
-                    RoadPortAspect startPort = new RoadPortAspect(this, roadSegment.StartPortEnt);
-                    RoadPortAspect endPort = new RoadPortAspect(this, roadSegment.EndPortEnt);
-                    RoadNodeAspect startNode = new RoadNodeAspect(this, startPort.Parent);
-                    RoadNodeAspect endNode = new RoadNodeAspect(this, endPort.Parent);
                     RoadVisualizerAspect visualizerAspect = new RoadVisualizerAspect(this, RoadSurface);
 
-                    Biarc biarc = new Biarc(startPort.Position.xz, default, endPort.Position.xz, default);
-                    float2 startDir = startNode.Line.SignedDistance(biarc.EvaluateFract(0.1f).Pos) > 0 ? startNode.Line.Normal : -startNode.Line.Normal;
-                    float2 endDir = endNode.Line.SignedDistance(biarc.EvaluateFract(0.9f).Pos) > 0 ? -endNode.Line.Normal : endNode.Line.Normal;
-                    biarc = new Biarc(startPort.Position.xz, startDir, endPort.Position.xz, endDir);
+                    Biarc biarc = RoadLaneGeometry.GetCenterline(EntityManager, mesherAspect.ChildLanes[i].LaneEnt);
 
                     //for (int q = 0; q <= 100; q++)
                     //{
@@ -142,7 +135,7 @@ public partial class rgRoadLaneMesher : SystemBase
                     //    drawer.DrawSphere(Color.HSVToRGB(q / 100.0f, 1, 1), new float3(p.x, 0.1f, p.y), new float3(0.1f, 0.1f, 0.1f));
                     //}
 
-                    float margin = 0.1f;
+                    float margin = RoadLaneGeometry.EdgeMargin;
 
                     visualizerAspect.Parent = entity;
 
@@ -150,7 +143,7 @@ public partial class rgRoadLaneMesher : SystemBase
                     Biarc rightEdge = biarc.Offset(-roadSegment.LaneWidth / 2 - margin);
                     BuildMeshData data = new()
                     {
-                        height = 1.1f,
+                        height = RoadLaneGeometry.SurfaceHeight,
                         leftEdge = leftEdge,
                         rightEdge = rightEdge,
                         precision = margin,

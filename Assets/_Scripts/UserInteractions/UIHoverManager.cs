@@ -6,7 +6,16 @@ public class UIHoverManager : MonoBehaviour
 {
     private readonly HashSet<VisualElement> m_Hovered = new();
 
+    public static UIHoverManager Instance { get; private set; }
+
     public bool IsPointerOverUI => m_Hovered.Count > 0;
+
+    private void OnEnable() => Instance = this;
+
+    private void OnDisable()
+    {
+        if (Instance == this) Instance = null;
+    }
 
     public void Register(VisualElement element)
     {

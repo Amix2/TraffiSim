@@ -30,6 +30,11 @@ public class MainScriptUI : MonoBehaviour
     {
         var root = GetComponent<UIDocument>().rootVisualElement;
 
+        // The whole panel, so clicks between its controls don't reach the road
+        VisualElement leftPanel = root.Q<VisualElement>("LeftPanel");
+        Assert.IsNotNull(leftPanel);
+        m_FocusManager.Register(leftPanel);
+
         LoadRoadJson = root.Q<Button>("LoadRoadJson");
         Assert.IsNotNull(LoadRoadJson);
         LoadRoadJson.clicked += OnLoadRoadJsonClicked;

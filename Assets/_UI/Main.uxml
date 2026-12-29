@@ -19,7 +19,7 @@
                 <ui:Button icon-image="project://database/Assets/Packages/Heathen%20Engineering%20-%20UI%20Icons/Assets/UX/Icons/Flat%20Icons%20[Free]/Free%20Flat%20Media%20Right%20Icon.png?fileID=2800000&amp;guid=6523bf926843dbb4e979cedb7370c43e&amp;type=3#Free Flat Media Right Icon" name="SimTimeStep" class="sideGroupElem simTimeButtons"/>
                 <ui:Button icon-image="project://database/Assets/Packages/Heathen%20Engineering%20-%20UI%20Icons/Assets/UX/Icons/Flat%20Icons%20[Free]/Free%20Flat%20Media%20Right%20Double%20Icon.png?fileID=2800000&amp;guid=22057aef5fa19f9489473012c242bba0&amp;type=3#Free Flat Media Right Double Icon" name="SimTimePlay" class="sideGroupElem simTimeButtons"/>
             </ui:VisualElement>
-            <ui:RadioButtonGroup label="Tools" choices="Camera,Add node,Debug" name="ToolRadioButtons" style="flex-direction: column;"/>
+            <ui:RadioButtonGroup label="Tools" choices="Select,Debug" name="ToolRadioButtons" style="flex-direction: column;"/>
             <ui:IntegerField label="Num of cars:" value="42" name="NumOfCarsInput" style="width: auto; justify-content: flex-start; align-items: stretch; align-self: stretch; -unity-text-align: middle-left; flex-wrap: nowrap; flex-direction: row; white-space: nowrap; text-overflow: clip; height: auto; -unity-font-style: normal;"/>
         </ui:VisualElement>
         <ui:VisualElement picking-mode="Ignore" style="flex-grow: 1; justify-content: flex-start; flex-direction: column-reverse; align-items: stretch; height: 100%;">

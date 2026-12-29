@@ -1,6 +1,7 @@
+// Same order as the choices of ToolRadioButtons in Main.uxml
 public enum eToolType : int
 {
-    Camera, AddNode, Debug
+    Select, Debug
 }
 
 public class ChangeToolMsg : ISingleMessage
@@ -16,9 +17,8 @@ public class ChangeToolMsg : ISingleMessage
     {
         switch (m_nToolType)
         {
-            case eToolType.Camera: masterSystem.SetActiveTool(null); break;
-            case eToolType.AddNode: masterSystem.SetActiveTool(new AddRoadObjectsTool()); break;
-            case eToolType.Debug: masterSystem.SetActiveTool(new DebugTool()); break;
+            case eToolType.Select: ToolUtility.Switch(masterSystem.EntityManager, new SelectTool()); break;
+            case eToolType.Debug: ToolUtility.Switch(masterSystem.EntityManager, new DebugTool()); break;
         }
     }
 }

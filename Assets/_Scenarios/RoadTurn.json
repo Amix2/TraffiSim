@@ -30,8 +30,8 @@
         "N_Middle"
       ],
       "Lanes": [
-        "L_Down1",
-        "L_Down2"
+        "L_Down2",
+        "L_Up1"
       ]
     },
     {
@@ -41,7 +41,7 @@
         "N_End"
       ],
       "Lanes": [
-        "L_Up1",
+        "L_Down1",
         "L_Up2"
       ]
     }

@@ -65,10 +65,6 @@ public class Document : MonoBehaviour
                 ReplaySpeed = 1.0f,
                 StepsCount = -1,
             });
-            AddComponent(entity, new DocumentTool
-            {
-                Tool = null
-            });
         }
     }
 }
@@ -88,9 +84,4 @@ public struct SimConfigComponent : IComponentData
     public int VehicleCountLimit;
     public float ReplaySpeed;
     public int StepsCount; // <1 -> infinite
-}
-
-public struct DocumentTool : IComponentData
-{
-    public UnityObjectRef<ToolBase> Tool;
 }

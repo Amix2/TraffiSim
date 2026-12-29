@@ -1,6 +1,17 @@
-public class DebugTool : ToolBase
+using Unity.Entities;
+
+public struct DebugTool : IComponentData
+{ }
+
+[UpdateInGroup(typeof(ToolSystemGroup))]
+public partial class DebugToolSystem : SystemBase
 {
-    public override void OnUpdate(MasterSystem masterSystem)
+    protected override void OnCreate()
+    {
+        RequireForUpdate<DebugTool>();
+    }
+
+    protected override void OnUpdate()
     {
         ConsoleLogUI.Log("onupdate");
     }

@@ -2,6 +2,17 @@ using Unity.Mathematics;
 
 public static class BiarcQuery
 {
+    /// <summary>Distance from point p to the closest point on the biarc.</summary>
+    public static float Distance(in Biarc biarc, float2 p)
+    {
+        return math.min(Distance(biarc.Arc0, p), Distance(biarc.Arc1, p));
+    }
+
+    private static float Distance(in Arc arc, float2 p)
+    {
+        if (!(arc.Length > 0f)) return float.MaxValue;
+        return math.distance(arc.Evaluate(BiarcDistance.ClosestParam(arc, p)).Pos, p);
+    }
 }
 
 /// <summary>Closest points between two biarcs.</summary>

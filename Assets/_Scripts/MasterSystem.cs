@@ -2,6 +2,7 @@ using Unity.Entities;
 using Unity.Physics;
 
 [UpdateBefore(typeof(BeginSimulationEntityCommandBufferSystem))]
+[UpdateBefore(typeof(ToolSystemGroup))]
 [UpdateInGroup(typeof(SimulationSystemGroup), OrderFirst = true)]
 public partial class MasterSystem : SystemBase, IMasterSystem
 {
@@ -12,25 +13,9 @@ public partial class MasterSystem : SystemBase, IMasterSystem
     {
         MessageQueue.Execute(this);
 
-        ITool activeTool = GetActiveTool();
-        activeTool?.OnUpdate(this);
-    }
-
-    public ToolBase GetActiveTool()
-    {
-        if (!SystemAPI.HasSingleton<DocumentComponent>())
-            return null;  // just some trash
-
-        var Document = SystemAPI.GetSingletonEntity<DocumentComponent>();
-        return EntityManager.GetComponentData<DocumentTool>(Document).Tool;
-    }
-
-    public void SetActiveTool(ToolBase tool)
-    {
-        var Document = SystemAPI.GetSingletonEntity<DocumentComponent>();
-        DocumentTool DocumentTool = EntityManager.GetComponentData<DocumentTool>(Document);
-        DocumentTool.Tool = tool;
-        EntityManager.SetComponentData(Document, DocumentTool);
+        // There is always an active tool
+        if (!SystemAPI.HasSingleton<ActiveTool>())
+            ToolUtility.Switch(EntityManager, new SelectTool());
     }
 
     public CollisionWorld CollisionWorld => SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
