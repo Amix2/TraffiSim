@@ -1,7 +1,8 @@
 ﻿<Solution>
   <Project Path="Plugins.csproj" />
-  <Project Path="RoadGraph.csproj" />
-  <Project Path="Core.csproj" />
+  <Project Path="Assets/_RoadGraph/RoadGraph.csproj" />
+  <Project Path="Assets/_Core/Core.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="SimpleFileBrowser.Runtime.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
 </Solution>
