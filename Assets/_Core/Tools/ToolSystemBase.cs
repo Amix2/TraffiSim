@@ -10,11 +10,13 @@ public abstract partial class ToolSystemBase<TTool> : SystemBase where TTool : u
 {
     private EntityQuery ActiveToolQuery;
     private Entity OpenedTool;
+    private ToolPanel Panel;
 
     protected override void OnCreate()
     {
         ActiveToolQuery = GetEntityQuery(ComponentType.ReadOnly<ActiveTool>(), ComponentType.ReadOnly<TTool>());
         RequireForUpdate(ActiveToolQuery);
+        Panel = World.GetOrCreateSystemManaged<ToolSystemGroup>().Panel;
         SetupPrefab(ToolUtility.CreatePrefab<TTool>(EntityManager));
     }
 
@@ -30,9 +32,27 @@ public abstract partial class ToolSystemBase<TTool> : SystemBase where TTool : u
         {
             OpenedTool = tool;
             OnToolOpened(tool, target);
+            Panel.Open(this, () => IsAlive(tool, target));
+            BuildPanel(Panel, tool, target);
         }
 
+        Panel.ApplyEdits();
+        if (!IsAlive(tool, target))
+            return; // closed or deleted by a button in the panel
+
         OnToolUpdate(tool, target);
+        Panel.RefreshAll();
+    }
+
+    private bool IsAlive(Entity tool, Entity target)
+    {
+        return EntityManager.Exists(tool) && (target == Entity.Null || EntityManager.Exists(target));
+    }
+
+    /// <summary>Runs when the tool is closed.</summary>
+    protected override void OnStopRunning()
+    {
+        Panel.Close(this);
     }
 
     /// <summary>Optional. Called once: add the components and buffers that every instance of the tool starts with.</summary>
@@ -43,6 +63,9 @@ public abstract partial class ToolSystemBase<TTool> : SystemBase where TTool : u
     /// like handles. Create them with ToolUtility.SpawnOwned, so they are destroyed with the tool.
     /// </summary>
     protected virtual void OnToolOpened(Entity tool, Entity target) { }
+
+    /// <summary>Optional. Called each time the tool is opened: add what the tool shows in the UI. Left empty, no panel is shown.</summary>
+    protected virtual void BuildPanel(ToolPanel panel, Entity tool, Entity target) { }
 
     /// <summary>Called every frame while the tool is active.</summary>
     /// <param name="target">The edited object, or Null if the tool has none</param>

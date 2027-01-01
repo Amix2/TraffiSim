@@ -1,55 +1,246 @@
-.fullScreenPanel {
-    background-color: rgba(57, 116, 65, 0);
-    opacity: 1;
-    display: flex;
+:root {
+    --panel-bg: rgba(30, 33, 38, 0.92);
+    --panel-border: rgb(62, 67, 75);
+    --button-bg: rgb(52, 57, 65);
+    --button-hover: rgb(72, 79, 90);
+    --accent: rgb(58, 110, 165);
+    --text: rgb(222, 225, 230);
+    --text-dim: rgb(150, 156, 166);
+    --gap: 8px;
+}
+
+/* Layout: top bar / toolbar - world - tool panel / console */
+
+.screen {
+    flex-grow: 1;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.middle {
+    flex-grow: 1;
+    flex-basis: 0;
     flex-direction: row;
-    justify-content: space-around;
-    align-items: auto;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: var(--gap);
 }
 
-.leftPanel {
-    flex-direction: column;
-    left: 0;
-    right: auto;
-    justify-content: flex-start;
-    align-items: stretch;
-    align-self: flex-start;
-    background-color: rgb(226, 0, 0);
-    max-width: 12%;
-    flex-grow: 1;
-    top: 0;
+.panel {
+    background-color: var(--panel-bg);
+    border-width: 1px;
+    border-color: var(--panel-border);
+    border-radius: 4px;
+    padding: var(--gap);
 }
 
-.rightPanel {
-    right: 0;
-    top: 0;
-    flex-grow: 1;
-    max-width: 10%;
+/* Panels are dragged by the title, so it covers the full width up to the edges */
+.panelTitle {
+    font-size: 15px;
+    -unity-font-style: bold;
+    margin: -8px -8px 4px -8px;
+    padding: 6px 8px;
+}
+
+.panelTitle:hover {
+    background-color: var(--button-bg);
+}
+
+.topBar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    border-radius: 0;
+    padding: 4px 8px;
+}
+
+.group {
+    flex-direction: row;
+    align-items: center;
+}
+
+.groupLabel {
+    color: var(--text-dim);
+    margin-left: 12px;
+}
+
+.toolbar {
+    min-width: 110px;
 }
 
 .consoleLog {
-    flex-grow: 0;
-    height: 10%;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-self: auto;
-    align-items: auto;
-    flex-wrap: nowrap;
-    background-color: rgb(36, 218, 79);
+    height: 112px;
+    flex-shrink: 0;
+    border-radius: 0;
+    padding: 0 8px;
 }
 
-.sideGroup {
-    align-items: flex-start;
-    justify-content: space-between;
+/* Tool panel, filled by the active tool */
+
+#ToolPanelSlot {
     align-self: stretch;
+}
+
+/* As tall as its content, scrolls when that doesn't fit on the screen */
+.toolPanel {
+    width: 340px;
+    max-height: 100%;
+}
+
+.toolPanel > .panelTitle {
+    flex-shrink: 0;
+}
+
+.toolPanel .unity-base-field {
+    margin: 2px 0;
+}
+
+.toolPanel .unity-base-field__label {
+    min-width: 100px;
+    width: 100px;
+    color: var(--text-dim);
+}
+
+.toolPanel .unity-button {
+    margin: 2px 0;
+    min-height: 24px;
+}
+
+.toolPanel .unity-button:checked {
+    background-color: var(--accent);
+}
+
+.toolPanelVector {
+    flex-direction: row;
+    align-items: center;
+}
+
+.toolPanelVector > .unity-base-field {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.toolPanelVector > .unity-base-field > Label {
+    min-width: 16px;
+    width: 16px;
+    margin-left: 4px;
+}
+
+/* Thin scroll bar without arrow buttons */
+.unity-scroller--vertical {
+    width: 8px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.unity-scroller__low-button,
+.unity-scroller__high-button {
+    display: none;
+}
+
+.unity-scroller--vertical .unity-scroller__slider {
+    margin: 0;
+    width: 8px;
+    min-width: 8px;
+}
+
+.unity-scroller--vertical .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.unity-scroller--vertical .unity-base-slider__dragger {
+    left: 1px;
+    width: 6px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: var(--button-hover);
+}
+
+.unity-foldout__checkmark {
+    -unity-background-image-tint-color: var(--text);
+}
+
+.unity-progress-bar__background {
+    background-color: var(--button-bg);
+    border-color: var(--panel-border);
+}
+
+.unity-progress-bar__progress {
+    background-color: var(--accent);
+}
+
+.unity-help-box {
+    background-color: var(--button-bg);
+    border-color: var(--panel-border);
+    margin: 2px 0;
+}
+
+.toolPanelListRow {
     flex-direction: row;
 }
 
-.sideGroupElem {
+.toolPanelListRow > .unity-base-field {
     flex-grow: 1;
-    width: 30%;
+    flex-shrink: 1;
+    margin-right: 4px;
 }
 
-.simTimeButtons {
-    width: 10%;
+.toolPanelRow {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.toolPanelRow > Label {
+    color: var(--text-dim);
+}
+
+.toolPanelRow > .toolPanelValue {
+    color: var(--text);
+    margin-left: 16px;
+}
+
+/* Controls */
+
+.unity-label {
+    color: var(--text);
+}
+
+.unity-button {
+    background-color: var(--button-bg);
+    border-color: var(--panel-border);
+    color: var(--text);
+    border-radius: 3px;
+    padding: 3px 10px;
+}
+
+.unity-button:hover {
+    background-color: var(--button-hover);
+}
+
+.iconButton {
+    width: 34px;
+    height: 26px;
+    padding: 3px;
+}
+
+#ToolRadioButtons {
+    flex-direction: column;
+    margin: 0;
+}
+
+#NumOfCarsInput {
+    width: 140px;
+}
+
+#NumOfCarsInput > Label {
+    min-width: 70px;
+}
+
+.unity-base-text-field__input,
+.unity-base-popup-field__input {
+    background-color: var(--button-bg);
+    border-color: var(--panel-border);
+    color: var(--text);
 }

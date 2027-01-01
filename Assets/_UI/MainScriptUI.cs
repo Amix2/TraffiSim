@@ -23,79 +23,93 @@ public class MainScriptUI : MonoBehaviour
     private Button SimTimeStepButton;
     private Button SimTimePlayButton;
 
-    public UIHoverManager m_FocusManager;
+    private EntityQuery ActiveToolQuery;
 
     // Start is called before the first frame update
     private void Start()
     {
         var root = GetComponent<UIDocument>().rootVisualElement;
 
-        // The whole panel, so clicks between its controls don't reach the road
-        VisualElement leftPanel = root.Q<VisualElement>("LeftPanel");
-        Assert.IsNotNull(leftPanel);
-        m_FocusManager.Register(leftPanel);
+        // Tools put their own content in the panel
+        VisualElement toolPanelSlot = root.Q<VisualElement>("ToolPanelSlot");
+        Assert.IsNotNull(toolPanelSlot);
+        World world = World.DefaultGameObjectInjectionWorld;
+        ToolPanel toolPanel = world.GetExistingSystemManaged<ToolSystemGroup>().Panel;
+        toolPanelSlot.Add(toolPanel);
+
+        VisualElement middle = root.Q<VisualElement>("Middle");
+        VisualElement toolbar = root.Q<VisualElement>("Toolbar");
+        Assert.IsNotNull(middle);
+        Assert.IsNotNull(toolbar);
+        toolbar.AddManipulator(new DragAndSnap(toolbar.Q<Label>("ToolbarTitle"), middle));
+        toolPanel.AddManipulator(new DragAndSnap(toolPanel.Title, middle));
+
+        ActiveToolQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ActiveTool>());
 
         LoadRoadJson = root.Q<Button>("LoadRoadJson");
         Assert.IsNotNull(LoadRoadJson);
         LoadRoadJson.clicked += OnLoadRoadJsonClicked;
-        m_FocusManager.Register(LoadRoadJson);
 
         SaveRoadJson = root.Q<Button>("SaveRoadJson");
         Assert.IsNotNull(SaveRoadJson);
         SaveRoadJson.clicked += OnSaveRoadJsonClicked;
-        m_FocusManager.Register(SaveRoadJson);
 
         LoadVehiclesJson = root.Q<Button>("LoadVehiclesJson");
         Assert.IsNotNull(LoadVehiclesJson);
         LoadVehiclesJson.clicked += OnLoadVehiclesJsonClicked;
-        m_FocusManager.Register(LoadVehiclesJson);
 
         SaveVehiclesJson = root.Q<Button>("SaveVehiclesJson");
         Assert.IsNotNull(SaveVehiclesJson);
         SaveVehiclesJson.clicked += OnSaveVehiclesJsonClicked;
-        m_FocusManager.Register(SaveVehiclesJson);
 
         ToolsRadioButtons = root.Q<RadioButtonGroup>("ToolRadioButtons");
         Assert.IsNotNull(ToolsRadioButtons);
         ToolsRadioButtons.RegisterValueChangedCallback(OnToolsRadioButtonsChanged);
         ToolsRadioButtons.SetValueWithoutNotify(0);
-        m_FocusManager.Register(ToolsRadioButtons);
 
         NumOfCarsInput = root.Q<IntegerField>("NumOfCarsInput");
         Assert.IsNotNull(NumOfCarsInput);
         NumOfCarsInput.value = MasterSystem.GetVehicleCountLimit();
         NumOfCarsInput.RegisterValueChangedCallback(OnNumOfCarsInputChanged);
-        m_FocusManager.Register(NumOfCarsInput);
 
         SimTimePauseButton = root.Q<Button>("SimTimePause");
         Assert.IsNotNull(SimTimePauseButton);
         SimTimePauseButton.clicked += () => OnSimTimeClicked(eSimTimeButton.Pause);
-        m_FocusManager.Register(SimTimePauseButton);
 
         SimTimeFasterButton = root.Q<Button>("SimTimeFaster");
         Assert.IsNotNull(SimTimeFasterButton);
         SimTimeFasterButton.clicked += () => OnSimTimeClicked(eSimTimeButton.Faster);
-        m_FocusManager.Register(SimTimeFasterButton);
 
         SimTimeSlowerButton = root.Q<Button>("SimTimeSlower");
         Assert.IsNotNull(SimTimeSlowerButton);
         SimTimeSlowerButton.clicked += () => OnSimTimeClicked(eSimTimeButton.Slower);
-        m_FocusManager.Register(SimTimeSlowerButton);
 
         SimTimeStepButton = root.Q<Button>("SimTimeStep");
         Assert.IsNotNull(SimTimeStepButton);
         SimTimeStepButton.clicked += () => OnSimTimeClicked(eSimTimeButton.Step);
-        m_FocusManager.Register(SimTimeStepButton);
 
         SimTimePlayButton = root.Q<Button>("SimTimePlay");
         Assert.IsNotNull(SimTimePlayButton);
         SimTimePlayButton.clicked += () => OnSimTimeClicked(eSimTimeButton.Play);
-        m_FocusManager.Register(SimTimePlayButton);
     }
 
     private void Update()
     {
         NumOfCarsInput.value = MasterSystem.GetVehicleCountLimit();
+        ToolsRadioButtons.SetValueWithoutNotify(GetActiveToolButton());
+    }
+
+    /// <summary>Index of the active tool's button, or -1 if it has none, like the tools opened by clicking an object.</summary>
+    private int GetActiveToolButton()
+    {
+        EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
+        if (!ActiveToolQuery.TryGetSingletonEntity<ActiveTool>(out Entity tool))
+            return -1;
+        if (entityManager.HasComponent<SelectTool>(tool))
+            return (int)eToolType.Select;
+        if (entityManager.HasComponent<DebugTool>(tool))
+            return (int)eToolType.Debug;
+        return -1;
     }
 
     private void OnLoadRoadJsonClicked()

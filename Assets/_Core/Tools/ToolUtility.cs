@@ -48,6 +48,8 @@ public static class ToolUtility
 
     private static void DestroyActiveTool(EntityManager entityManager)
     {
+        entityManager.World.GetExistingSystemManaged<ToolSystemGroup>()?.Panel.FinishEdits();
+
         using EntityQuery query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ActiveTool>());
         if (query.TryGetSingletonEntity<ActiveTool>(out Entity oldTool))
             entityManager.DestroyEntity(oldTool);

@@ -1,42 +1,46 @@
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
+/// <summary>Tells whether the UI is using the mouse or the keyboard. Elements with picking-mode="Ignore" don't count.</summary>
 public class UIHoverManager : MonoBehaviour
 {
-    private readonly HashSet<VisualElement> m_Hovered = new();
+    private UIDocument m_Document;
 
     public static UIHoverManager Instance { get; private set; }
 
-    public bool IsPointerOverUI => m_Hovered.Count > 0;
+    public bool IsPointerOverUI
+    {
+        get
+        {
+            IPanel panel = Panel;
+            if (panel == null || Mouse.current == null)
+                return false;
 
-    private void OnEnable() => Instance = this;
+            Vector2 mouse = Mouse.current.position.ReadValue();
+            mouse.y = Screen.height - mouse.y; // UI Toolkit counts from the top
+            return panel.Pick(RuntimePanelUtils.ScreenToPanel(panel, mouse)) != null;
+        }
+    }
+
+    /// <summary>True while the user is typing in a text field, so keys shouldn't do anything else.</summary>
+    public bool IsTyping => TextEditing.GetEditedText(Panel) != null;
+
+    private IPanel Panel => m_Document != null ? m_Document.rootVisualElement?.panel : null;
+
+    public void FinishTyping()
+    {
+        TextEditing.Finish(Panel);
+    }
+
+    private void OnEnable()
+    {
+        Instance = this;
+        m_Document = FindAnyObjectByType<UIDocument>();
+    }
 
     private void OnDisable()
     {
         if (Instance == this) Instance = null;
     }
-
-    public void Register(VisualElement element)
-    {
-        element.RegisterCallback<PointerEnterEvent>(OnEnter);
-        element.RegisterCallback<PointerLeaveEvent>(OnLeave);
-        // Safety net: PointerLeave may not fire if the element is hidden,
-        // disabled, or removed while hovered — so drop it on detach.
-        element.RegisterCallback<DetachFromPanelEvent>(OnDetach);
-    }
-
-    public void Unregister(VisualElement element)
-    {
-        element.UnregisterCallback<PointerEnterEvent>(OnEnter);
-        element.UnregisterCallback<PointerLeaveEvent>(OnLeave);
-        element.UnregisterCallback<DetachFromPanelEvent>(OnDetach);
-        m_Hovered.Remove(element);
-    }
-
-    private void OnEnter(PointerEnterEvent e) => m_Hovered.Add((VisualElement)e.currentTarget);
-
-    private void OnLeave(PointerLeaveEvent e) => m_Hovered.Remove((VisualElement)e.currentTarget);
-
-    private void OnDetach(DetachFromPanelEvent e) => m_Hovered.Remove((VisualElement)e.currentTarget);
 }

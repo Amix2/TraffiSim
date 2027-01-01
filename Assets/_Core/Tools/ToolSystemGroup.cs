@@ -5,4 +5,6 @@ using Unity.Entities;
 [UpdateAfter(typeof(BeginSimulationEntityCommandBufferSystem))]
 public partial class ToolSystemGroup : ComponentSystemGroup
 {
+    /// <summary>UI of the active tool. The main UI places it on screen.</summary>
+    public ToolPanel Panel { get; } = new();
 }

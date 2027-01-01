@@ -24,8 +24,13 @@ public partial class PointerInputSystem : SystemBase
             pointer.RayDirection = ray.direction;
             pointer.Pressed = mouse.leftButton.wasPressedThisFrame;
         }
-        pointer.CancelPressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-        pointer.IsOverUI = UIHoverManager.Instance != null && UIHoverManager.Instance.IsPointerOverUI;
+        UIHoverManager ui = UIHoverManager.Instance;
+        pointer.IsOverUI = ui != null && ui.IsPointerOverUI;
+        // While typing, Esc only cancels the typing
+        pointer.CancelPressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame
+            && (ui == null || !ui.IsTyping);
+        if (ui != null && pointer.ClickedWorld)
+            ui.FinishTyping();
         SystemAPI.SetSingleton(pointer);
     }
 }

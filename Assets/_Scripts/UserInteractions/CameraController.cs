@@ -37,6 +37,14 @@ public class CameraController : MonoBehaviour
         float2 UserRotation = InputActions.Player.Rotate.ReadValue<Vector2>() * Time.deltaTime * RotationSpeed;
 
         Vector2 UserScroll = InputActions.Player.Zoom.ReadValue<Vector2>() * Time.deltaTime * ZoomSpeed;
+
+        // Typing shouldn't move the camera, and scrolling a panel shouldn't zoom it
+        UIHoverManager ui = UIHoverManager.Instance;
+        if (ui != null && ui.IsTyping)
+            UserMovement = UserRotation = float2.zero;
+        if (ui != null && ui.IsPointerOverUI)
+            UserScroll = Vector2.zero;
+
         if (Camera.Lens.ModeOverride == LensSettings.OverrideModes.Orthographic)
         {
             Camera.Lens.OrthographicSize -= UserScroll.y * math.sqrt(Camera.Lens.OrthographicSize + 1);
